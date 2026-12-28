@@ -30,7 +30,6 @@ function AssistantMessage({ m, onFeedback }) {
     <div className="flex justify-start">
       <div className="max-w-[85%] rounded-2xl rounded-bl-sm border bg-white px-4 py-3 shadow-sm">
         <div className="prose-chat text-sm leading-relaxed"><ReactMarkdown>{m.text}</ReactMarkdown></div>
-        
         <div className="mt-2 flex items-center gap-1 text-xs">
           <button onClick={copy} className="rounded px-2 py-1 text-slate-500 hover:bg-slate-100">{copied ? 'Copied' : 'Copy'}</button>
           <button aria-label="Helpful" aria-pressed={m.feedback === 1} onClick={() => onFeedback(m, 1)} className={`rounded px-2 py-1 hover:bg-slate-100 ${m.feedback === 1 ? 'bg-green-100' : ''}`}>👍</button>
@@ -138,7 +137,7 @@ export default function Chat() {
           {!loadingConv && messages.length === 0 && (
             <div className="mx-auto mt-16 max-w-md text-center">
               <h2 className="text-xl font-semibold">{isStaff(user) ? 'Ask about company knowledge' : 'How can we help you today?'}</h2>
-              <p className="mt-2 text-sm text-slate-500">Answers come only from approved company documents you have access to, with sources shown.</p>
+              <p className="mt-2 text-sm text-slate-500">Answers come only from approved company documents you have access to.</p>
             </div>
           )}
           {messages.map((m) =>

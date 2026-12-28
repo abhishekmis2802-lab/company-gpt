@@ -5,7 +5,8 @@ A company-specific RAG chatbot for employees, customers, managers, HR and admini
 - **Frontend:** React + Vite + Tailwind CSS, React Router, Axios
 - **Backend:** Node.js + Express (ES modules)
 - **Database:** PostgreSQL + pgvector
-- **AI:** Google Gemini (free API tier) behind a provider interface. Optional local Ollama.
+- **AI:** several providers behind one interface (Groq, Gemini, OpenAI, OpenRouter, any OpenAI-compatible API, local Ollama), with an automatic fallback chain for answers
+- **Hosting:** runs locally or on Render (see `docs/DEPLOY-RENDER.md`)
 - **Auth:** JWT access token (15 min) + rotating httpOnly refresh cookie, bcrypt, role-based access
 
 > **Privacy note:** the Gemini free tier may use submitted content to improve Google products. Use dummy or public documents while on the free tier. For real confidential data use a paid key or a local model (`LLM_PROVIDER=ollama`).
@@ -87,11 +88,29 @@ All in `backend/.env` (see `.env.example`). Key variables: `LLM_PROVIDER`, `LLM_
 
 **Verify model IDs** (`gemini-3.1-flash-lite`, `gemini-embedding-001`) and free-tier limits in Google AI Studio before relying on them; they change over time.
 
+## Multiple AI providers
+
+Answers use an ordered fallback chain: `LLM_PROVIDERS=groq,gemini,openai` tries Groq first and moves to the next provider
+if it fails (rate limit, outage, bad key). Each listed provider needs its own `<NAME>_API_KEY` and `<NAME>_MODEL`
+(see `backend/.env.example`). Embeddings use exactly one provider (`EMBED_PROVIDER` = `ollama`, `gemini` or `openai`);
+Groq has no embeddings API.
+
+## Answer style
+
+`backend/src/services/rag/generate.js` makes the model give a detailed, sectioned answer with a closing summary, no source
+references, and numbers/dates/names/emails reproduced exactly. An automatic check verifies that every number and email address
+in an answer appears in the retrieved document text; on a mismatch the model gets one corrective retry, and if it still
+cannot be verified the answer ends with a visible "please verify these values" warning.
+
+## Deploy on Render
+
+`render.yaml` defines one web service (API + built React app) and one Postgres database. See `docs/DEPLOY-RENDER.md`.
+
 ## Tests
 
 ```bash
 cd backend
-npm test                                   # 25 unit tests, no DB needed
+npm test                                   # unit tests, no DB needed
 TEST_DATABASE_URL=postgres://... npm run test:integration   # needs migrated + seeded DB
 ```
 

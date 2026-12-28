@@ -1,5 +1,7 @@
 # Deployment (free / low-cost pilot)
 
+> Using Render? Follow **docs/DEPLOY-RENDER.md** (one-click Blueprint in `render.yaml`). The notes below are generic.
+
 Free tiers change and are not guaranteed for production. Treat this as a pilot setup.
 
 ## 1. Database (Neon or Supabase free Postgres, both support pgvector)

@@ -35,8 +35,9 @@ export default function Login() {
     <div className="flex min-h-screen items-center justify-center p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border bg-white p-8 shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold text-brand-700">CompanyGPT</h1>
-          <p className="text-sm text-slate-500">Sign in to your company assistant</p>
+          <img src="/logo.png" alt="Linear-AmpTech" className="mx-auto mb-3 h-28 w-auto" />
+          <h1 className="sr-only">Linear-AmpTech</h1>
+          <p className="text-center text-sm text-slate-500">Sign in to your company assistant</p>
         </div>
         <ErrorBox message={error} />
         <Field label="Email"><input className={inputCls} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>

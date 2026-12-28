@@ -1,0 +1,74 @@
+# Render Blueprint: one web service (API + built React app, same origin) + one Postgres database (pgvector).
+# Deploy: Render dashboard -> New -> Blueprint -> pick this repository. See docs/DEPLOY-RENDER.md.
+databases:
+  - name: companygpt-db
+    plan: free            # FREE DATABASES EXPIRE AFTER 30 DAYS. Change to a paid plan (e.g. basic-256mb) to keep your data.
+    databaseName: companygpt
+    user: companygpt
+
+services:
+  - type: web
+    name: companygpt
+    runtime: node
+    plan: free            # free web services sleep after 15 min idle and have a temporary disk
+    buildCommand: npm --prefix frontend ci --include=dev && npm --prefix frontend run build && npm --prefix backend ci
+    # Free plans have no pre-deploy command, so migrations + admin seeding run at start (both are safe to repeat).
+    startCommand: npm --prefix backend run migrate && npm --prefix backend run seed && npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: companygpt-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+
+      # First administrator (Render asks for these when you create the Blueprint)
+      - key: SEED_ADMIN_EMAIL
+        sync: false
+      - key: SEED_PASSWORD     # 12+ characters
+        sync: false
+
+      # Chat providers: ordered fallback chain. Add more later in the dashboard (see docs/DEPLOY-RENDER.md).
+      - key: LLM_PROVIDERS
+        value: groq
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_API_KEY
+        sync: false
+      - key: LLM_TEMPERATURE
+        value: "0"
+      - key: LLM_MAX_OUTPUT_TOKENS
+        value: "2500"
+      - key: LLM_TIMEOUT_MS
+        value: "45000"
+
+      # Embeddings: Ollama cannot run on Render's free plan, so use a hosted embeddings API.
+      # Default below = OpenAI text-embedding-3-small cut to 768 dims. Groq has no embeddings API.
+      - key: EMBED_PROVIDER
+        value: openai
+      - key: EMBED_MODEL
+        value: text-embedding-3-small
+      - key: EMBED_DIMS
+        value: "768"
+      - key: EMBED_SEND_DIMENSIONS
+        value: "true"
+      - key: EMBED_API_KEY
+        sync: false
+
+      # RAG tuning (hosted embedding models score differently from local ones: tune SIMILARITY_THRESHOLD after testing)
+      - key: TOP_K
+        value: "6"
+      - key: SIMILARITY_THRESHOLD
+        value: "0.3"
+      - key: HISTORY_MESSAGES
+        value: "2"
+      - key: AI_MIN_INTERVAL_MS
+        value: "700"
+
+      # Uploaded originals live on the local disk. On the free plan that disk is erased on every restart/redeploy.
+      # For permanent storage use a paid plan, add a disk, and set STORAGE_DIR to its mount path, e.g. /var/data.
+      - key: STORAGE_DIR
+        value: ./storage
