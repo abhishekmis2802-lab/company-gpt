@@ -6,9 +6,11 @@ plus one Render **Postgres** database with pgvector. Everything is described in 
 ## Before you start: three things that change when you leave your own PC
 
 1. **Embeddings need a hosted API.** Locally you used Ollama. Ollama cannot run on Render's free plan, and **Groq has no embeddings API**.
-   `render.yaml` defaults to OpenAI `text-embedding-3-small` (cut to 768 dimensions, so the database layout is unchanged).
-   You need an API key for it (`EMBED_API_KEY`). Gemini embeddings (`EMBED_PROVIDER=gemini`) or any other OpenAI-compatible
-   embeddings API also work. Check current pricing with the provider before relying on it.
+   `render.yaml` defaults to **Jina AI** (`jina-embeddings-v3`, cut to 768 dimensions so the database layout is unchanged).
+   Jina gives new API keys a free token allowance and needs no payment method to start: create a key at https://jina.ai/embeddings
+   and enter it as `EMBED_API_KEY`. The free allowance is limited, so check Jina's current limits. Other choices: OpenAI
+   (`EMBED_BASE_URL=https://api.openai.com/v1`, `EMBED_MODEL=text-embedding-3-small`, empty `EMBED_TASK_STYLE`) or Gemini
+   (`EMBED_PROVIDER=gemini`, only if your Google project is allowed on the free tier or has billing).
 2. **Your documents must be uploaded again.** The Render database starts empty; your local database is not copied.
    Upload, approve and index them from the admin screen once the site is live.
 3. **Privacy changes.** With hosted embeddings, the full text of every indexed document is sent to the embeddings provider,
@@ -60,7 +62,7 @@ This must print nothing (only `.env.example` is allowed in the repository).
 | `SEED_ADMIN_EMAIL` | The email you will use to log in as administrator |
 | `SEED_PASSWORD` | A strong password, 12+ characters (the deploy refuses anything weaker) |
 | `GROQ_API_KEY` | Your Groq key (create a **new** one; never reuse a key that was pasted into a chat) |
-| `EMBED_API_KEY` | Key for the embeddings provider (OpenAI by default) |
+| `EMBED_API_KEY` | Your free Jina AI key (https://jina.ai/embeddings), or the key of whichever embeddings provider you chose |
 
 4. Click **Apply**. The first build takes several minutes. When the service shows **Live**, open its `https://<name>.onrender.com` address.
 

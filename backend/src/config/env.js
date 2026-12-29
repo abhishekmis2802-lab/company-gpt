@@ -78,6 +78,8 @@ export const env = {
     baseUrl: process.env.EMBED_BASE_URL || 'https://api.openai.com/v1',
     apiKey: process.env.EMBED_API_KEY || process.env.OPENAI_API_KEY,
     sendDimensions: flag(process.env.EMBED_SEND_DIMENSIONS, true),
+    // 'jina' adds task=retrieval.passage / retrieval.query, which Jina's retrieval models need for best quality.
+    taskStyle: String(process.env.EMBED_TASK_STYLE || '').toLowerCase(),
   },
   geminiApiKey: process.env.GEMINI_API_KEY,
   ollamaUrl,

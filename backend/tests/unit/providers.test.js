@@ -12,6 +12,7 @@ Object.assign(process.env, {
   EMBED_MODEL: 'embed-model',
   EMBED_DIMS: '4',
   EMBED_API_KEY: 'k-embed',
+  EMBED_TASK_STYLE: 'jina',
   AI_MIN_INTERVAL_MS: '0',
   AI_RETRY_BASE_MS: '1',
   LLM_TIMEOUT_MS: '5000',
@@ -85,10 +86,18 @@ test('openai-compatible embeddings: sends dimensions, restores order, normalises
   };
   const vecs = await embedTexts(['a', 'b'], 'document');
   assert.equal(sent.body.dimensions, 4);
+  assert.equal(sent.body.task, 'retrieval.passage');
   assert.equal(sent.auth, 'Bearer k-embed');
   assert.match(sent.url, /\/embeddings$/);
   assert.deepEqual(vecs[0], [0.6, 0, 0.8, 0]); // index 0 first, truncated to 4 dims and unit length
   assert.deepEqual(vecs[1], [0, 1, 0, 0]);
+});
+
+test('jina task style: questions are embedded with task=retrieval.query', async () => {
+  let body;
+  globalThis.fetch = async (_url, opts) => { body = JSON.parse(opts.body); return reply(200, { data: [{ index: 0, embedding: [1, 0, 0, 0] }] }); };
+  await embedTexts(['what is the leave policy?'], 'query');
+  assert.equal(body.task, 'retrieval.query');
 });
 
 test('embeddings shorter than EMBED_DIMS are rejected instead of padded', async () => {

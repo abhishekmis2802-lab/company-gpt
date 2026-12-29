@@ -45,12 +45,17 @@ services:
       - key: LLM_TIMEOUT_MS
         value: "45000"
 
-      # Embeddings: Ollama cannot run on Render's free plan, so use a hosted embeddings API.
-      # Default below = OpenAI text-embedding-3-small cut to 768 dims. Groq has no embeddings API.
+      # Embeddings: Ollama cannot run on Render's free plan, and Groq has no embeddings API, so use a hosted one.
+      # Default below = Jina AI (free key: https://jina.ai/embeddings), jina-embeddings-v3 cut to 768 dims.
+      # To use OpenAI instead: EMBED_BASE_URL=https://api.openai.com/v1, EMBED_MODEL=text-embedding-3-small, remove EMBED_TASK_STYLE.
       - key: EMBED_PROVIDER
         value: openai
+      - key: EMBED_BASE_URL
+        value: https://api.jina.ai/v1
       - key: EMBED_MODEL
-        value: text-embedding-3-small
+        value: jina-embeddings-v3
+      - key: EMBED_TASK_STYLE
+        value: jina
       - key: EMBED_DIMS
         value: "768"
       - key: EMBED_SEND_DIMENSIONS

@@ -48,11 +48,11 @@ export default function Layout() {
   return (
     <div className="flex h-screen flex-col md:flex-row">
       <header className="flex items-center justify-between border-b bg-white px-4 py-3 md:hidden">
-        <span className="font-semibold text-brand-700">CompanyGPT</span>
+        <img src="/logo.png" alt="Linear-AmpTech" className="h-9 w-auto" />
         <button aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)} className="rounded p-2 hover:bg-slate-100">☰</button>
       </header>
       <aside className={`${open ? 'block' : 'hidden'} w-full shrink-0 overflow-y-auto border-r bg-white p-4 md:block md:w-60`}>
-        <div className="mb-5 hidden text-lg font-bold text-brand-700 md:block">CompanyGPT</div>
+        <div className="mb-5 hidden md:block"><img src="/logo.png" alt="Linear-AmpTech" className="h-auto w-full max-w-[11rem]" /></div>
         {menu}
         <div className="mt-6 border-t pt-4 text-sm">
           <div className="font-medium">{user.name}</div>

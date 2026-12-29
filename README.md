@@ -92,7 +92,7 @@ All in `backend/.env` (see `.env.example`). Key variables: `LLM_PROVIDER`, `LLM_
 
 Answers use an ordered fallback chain: `LLM_PROVIDERS=groq,gemini,openai` tries Groq first and moves to the next provider
 if it fails (rate limit, outage, bad key). Each listed provider needs its own `<NAME>_API_KEY` and `<NAME>_MODEL`
-(see `backend/.env.example`). Embeddings use exactly one provider (`EMBED_PROVIDER` = `ollama`, `gemini` or `openai`);
+(see `backend/.env.example`). Embeddings use exactly one provider (`EMBED_PROVIDER` = `ollama`, `gemini` or `openai`, where `openai` covers any OpenAI-compatible API such as OpenAI or Jina AI);
 Groq has no embeddings API.
 
 ## Answer style

@@ -62,6 +62,7 @@ router.post(
         if (answered) citations = buildCitations(chunks);
       }
     } catch (err) {
+      console.error(`[chat] failed (${err.status ?? err.code ?? 'error'}): ${String(err.message).slice(0, 300)}`);
       await audit(req, 'chat.error', conversationId, { message: String(err.message).slice(0, 200), status: err.status });
       throw new HttpError(503, 'The AI service is busy or unavailable right now. Please try again in a moment.');
     }

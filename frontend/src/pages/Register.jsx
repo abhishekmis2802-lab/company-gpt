@@ -31,6 +31,7 @@ export default function Register() {
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm space-y-4 rounded-2xl border bg-white p-8 shadow-sm">
+        <img src="/logo.png" alt="Linear-AmpTech" className="mx-auto mb-1 h-20 w-auto" />
         <h1 className="text-2xl font-bold text-brand-700">Create account</h1>
         {!enabled ? (
           <p className="text-sm text-slate-600">Registration is currently disabled. Please contact your administrator.</p>

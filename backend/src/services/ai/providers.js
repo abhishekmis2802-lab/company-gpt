@@ -91,10 +91,11 @@ async function compatGenerate(p, { system, messages }) {
   };
 }
 
-async function openaiEmbed(texts) {
-  const { baseUrl, apiKey, model, dims, sendDimensions } = env.embed;
+async function openaiEmbed(texts, taskType) {
+  const { baseUrl, apiKey, model, dims, sendDimensions, taskStyle } = env.embed;
   const body = { model, input: texts };
   if (sendDimensions) body.dimensions = dims;
+  if (taskStyle === 'jina') body.task = taskType === 'query' ? 'retrieval.query' : 'retrieval.passage';
   const r = await fetch(`${String(baseUrl).replace(/\/$/, '')}/embeddings`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
