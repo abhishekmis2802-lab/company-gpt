@@ -236,3 +236,26 @@ test('analytics exposes aggregates only and deactivated users lose access', { sk
   assert.equal((await api('GET', '/api/auth/me', { token: financeEmp })).status, 401, 'existing token stops working');
   assert.equal((await api('POST', '/api/auth/login', { body: { email: fin.email, password: 'ChangeMe123!' } })).status, 401);
 });
+
+test('users change their own password; admin-issued passwords are flagged as temporary', { skip }, async () => {
+  const email = `pw${run}@test.local`;
+  const created = await api('POST', '/api/admin/users', { token: admin, body: { name: 'Pw User', email, password: 'ChangeMe123!', role: 'customer' } });
+  assert.equal(created.status, 201);
+  const first = await api('POST', '/api/auth/login', { body: { email, password: 'ChangeMe123!' } });
+  assert.equal(first.data.user.mustChangePassword, true);
+  const token = first.data.accessToken;
+  const change = (body) => api('POST', '/api/auth/change-password', { token, body });
+
+  assert.ok((await change({ currentPassword: 'wrong-password-1', newPassword: 'BrandNewPass#2026' })).status >= 400);
+  assert.ok((await change({ currentPassword: 'ChangeMe123!', newPassword: 'short' })).status >= 400);
+  assert.ok((await change({ currentPassword: 'ChangeMe123!', newPassword: 'ChangeMe123!' })).status >= 400);
+  assert.equal((await api('POST', '/api/auth/change-password', { body: { currentPassword: 'x', newPassword: 'BrandNewPass#2026' } })).status, 401);
+
+  const ok = await change({ currentPassword: 'ChangeMe123!', newPassword: 'BrandNewPass#2026' });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.data.user.mustChangePassword, false);
+  assert.equal((await api('POST', '/api/auth/login', { body: { email, password: 'ChangeMe123!' } })).status, 401);
+  const again = await api('POST', '/api/auth/login', { body: { email, password: 'BrandNewPass#2026' } });
+  assert.equal(again.status, 200);
+  assert.equal(again.data.user.mustChangePassword, false);
+});

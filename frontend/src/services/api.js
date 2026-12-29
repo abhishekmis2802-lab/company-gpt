@@ -51,6 +51,8 @@ export const authApi = {
   logout: () => http.post('/auth/logout', null, { headers: XHR }),
   config: () => http.get('/auth/config').then((r) => r.data.data),
   register: (b) => http.post('/auth/register', b),
+  changePassword: (currentPassword, newPassword) =>
+    http.post('/auth/change-password', { currentPassword, newPassword }, { headers: XHR }).then((r) => r.data.data),
 };
 export const chatApi = {
   send: (message, conversationId) => http.post('/chat/message', { message, conversationId }).then((r) => r.data.data),

@@ -42,7 +42,7 @@ export default function Users() {
         <form onSubmit={create} className="grid gap-3 md:grid-cols-3">
           <Field label="Name"><input className={inputCls} required value={form.name} onChange={set('name')} /></Field>
           <Field label="Email"><input className={inputCls} type="email" required value={form.email} onChange={set('email')} /></Field>
-          <Field label="Temporary password (min 10)"><input className={inputCls} type="password" minLength={10} required value={form.password} onChange={set('password')} /></Field>
+          <Field label="Temporary password (min 10) - the user must change it at first sign-in"><input className={inputCls} type="password" minLength={10} required value={form.password} onChange={set('password')} /></Field>
           <Field label="Role"><select className={inputCls} value={form.role} onChange={set('role')}>{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></Field>
           <Field label="Department"><select className={inputCls} value={form.departmentId} onChange={set('departmentId')}><option value="">None</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>
           <div className="flex items-end"><Button type="submit" disabled={creating}>{creating ? 'Creating…' : 'Create user'}</Button></div>

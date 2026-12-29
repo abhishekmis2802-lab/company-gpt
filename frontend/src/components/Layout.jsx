@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { isAdmin, isStaff, useAuth } from '../context/AuthContext.jsx';
 import { ROLE_LABEL, Spinner } from './ui.jsx';
 
 export function ProtectedRoute({ admin = false, children }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <div className="p-8"><Spinner /></div>;
   if (!user) return <Navigate to="/login" replace />;
   if (admin && !isAdmin(user)) return <Navigate to="/" replace />; // UX only; the API enforces permissions
+  // Temporary password issued by an administrator: the user must choose their own first.
+  if (user.mustChangePassword && location.pathname !== '/profile') return <Navigate to="/profile" replace />;
   return children;
 }
 

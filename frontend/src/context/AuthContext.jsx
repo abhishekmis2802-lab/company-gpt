@@ -22,9 +22,14 @@ export function AuthProvider({ children }) {
     setUser(d.user);
     return d.user;
   };
+  const changePassword = async (currentPassword, newPassword) => {
+    const d = await authApi.changePassword(currentPassword, newPassword);
+    setAccessToken(d.accessToken);
+    setUser(d.user);
+  };
   const logout = async () => { try { await authApi.logout(); } finally { clear(); } };
 
-  return <AuthContext.Provider value={{ user, loading, login, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, login, logout, changePassword }}>{children}</AuthContext.Provider>;
 }
 
 export const isStaff = (u) => ['employee', 'manager', 'hr', 'admin'].includes(u?.role);

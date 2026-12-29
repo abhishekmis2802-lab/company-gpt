@@ -18,7 +18,7 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
     throw new HttpError(401, 'Invalid or expired token');
   }
   const { rows } = await query(
-    `SELECT u.id, u.name, u.email, u.status, u.department_id, r.name AS role, d.name AS department
+    `SELECT u.id, u.name, u.email, u.status, u.must_change_password, u.department_id, r.name AS role, d.name AS department
        FROM users u JOIN roles r ON r.id = u.role_id LEFT JOIN departments d ON d.id = u.department_id
       WHERE u.id = $1`,
     [payload.sub],

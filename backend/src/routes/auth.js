@@ -39,7 +39,14 @@ async function issueSession(res, userId) {
   return signAccessToken(userId);
 }
 
-const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, department: u.department ?? null });
+const publicUser = (u) => ({
+  id: u.id,
+  name: u.name,
+  email: u.email,
+  role: u.role,
+  department: u.department ?? null,
+  mustChangePassword: Boolean(u.must_change_password),
+});
 
 router.post(
   '/login',
@@ -77,7 +84,7 @@ router.post(
     );
     if (!rows[0]) throw new HttpError(401, 'Session expired');
     const { rows: ur } = await query(
-      `SELECT u.id, u.name, u.email, u.status, r.name AS role, d.name AS department FROM users u
+      `SELECT u.id, u.name, u.email, u.status, u.must_change_password, r.name AS role, d.name AS department FROM users u
          JOIN roles r ON r.id=u.role_id LEFT JOIN departments d ON d.id=u.department_id WHERE u.id=$1`,
       [rows[0].user_id],
     );
@@ -96,6 +103,35 @@ router.post(
     if (raw) await query('UPDATE refresh_tokens SET revoked = TRUE WHERE token_hash = $1', [sha256(raw)]);
     res.clearCookie(COOKIE, { ...cookieOpts(), maxAge: undefined });
     res.json({ success: true, data: null });
+  }),
+);
+
+// A signed-in user replaces their own password (also used to replace an administrator-issued temporary one).
+router.post(
+  '/change-password',
+  authenticate,
+  loginLimiter,
+  validate({
+    body: z.object({
+      currentPassword: z.string().min(1).max(200),
+      newPassword: z.string().min(10, 'New password must be at least 10 characters').max(200),
+    }),
+  }),
+  asyncHandler(async (req, res) => {
+    const { currentPassword, newPassword } = req.body;
+    const { rows } = await query('SELECT password_hash FROM users WHERE id=$1', [req.user.id]);
+    const ok = await bcrypt.compare(currentPassword, rows[0]?.password_hash ?? DUMMY_HASH);
+    if (!ok) {
+      await auditRaw(req.user.id, 'auth.password_change_failed');
+      throw new HttpError(400, 'Current password is incorrect');
+    }
+    if (newPassword === currentPassword) throw new HttpError(400, 'New password must be different from the current one');
+    await query('UPDATE users SET password_hash=$2, must_change_password=FALSE WHERE id=$1', [req.user.id, await bcrypt.hash(newPassword, 12)]);
+    // Sign out every other session, then keep this one signed in with a fresh token.
+    await query('UPDATE refresh_tokens SET revoked=TRUE WHERE user_id=$1', [req.user.id]);
+    const accessToken = await issueSession(res, req.user.id);
+    await auditRaw(req.user.id, 'auth.password_changed');
+    res.json({ success: true, data: { accessToken, user: publicUser({ ...req.user, must_change_password: false }) } });
   }),
 );
 

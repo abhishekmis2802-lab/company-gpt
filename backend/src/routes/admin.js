@@ -49,7 +49,7 @@ router.post(
     const b = req.body;
     const hash = await bcrypt.hash(b.password, 12);
     const { rows } = await query(
-      'INSERT INTO users(name,email,password_hash,role_id,department_id) VALUES ($1,$2,$3,(SELECT id FROM roles WHERE name=$4),$5) RETURNING id',
+      'INSERT INTO users(name,email,password_hash,role_id,department_id,must_change_password) VALUES ($1,$2,$3,(SELECT id FROM roles WHERE name=$4),$5,TRUE) RETURNING id',
       [b.name, b.email.toLowerCase(), hash, b.role, b.departmentId ?? null],
     );
     await audit(req, 'user.create', rows[0].id, { role: b.role });
@@ -79,7 +79,14 @@ router.patch(
     if (b.name) await query('UPDATE users SET name=$2 WHERE id=$1', [req.params.id, b.name]);
     if (b.role) await query('UPDATE users SET role_id=(SELECT id FROM roles WHERE name=$2) WHERE id=$1', [req.params.id, b.role]);
     if (b.departmentId !== undefined) await query('UPDATE users SET department_id=$2 WHERE id=$1', [req.params.id, b.departmentId]);
-    if (b.password) await query('UPDATE users SET password_hash=$2 WHERE id=$1', [req.params.id, await bcrypt.hash(b.password, 12)]);
+    // A password set by an administrator is temporary: the user must choose their own at next sign-in.
+    if (b.password) {
+      await query('UPDATE users SET password_hash=$2, must_change_password=$3 WHERE id=$1', [
+        req.params.id,
+        await bcrypt.hash(b.password, 12),
+        req.params.id !== req.user.id,
+      ]);
+    }
     if (b.status) await query('UPDATE users SET status=$2 WHERE id=$1', [req.params.id, b.status]);
     // Deactivation or credential/role change invalidates existing sessions.
     if (b.status === 'inactive' || b.password || b.role) await query('UPDATE refresh_tokens SET revoked=TRUE WHERE user_id=$1', [req.params.id]);
