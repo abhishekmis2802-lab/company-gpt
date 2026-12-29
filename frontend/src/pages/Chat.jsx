@@ -16,7 +16,7 @@ function AssistantMessage({ m, onFeedback }) {
     <div className="flex items-start gap-3">
       <img src="/favicon.png" alt="" className="mt-1 h-7 w-7 shrink-0 rounded-full border bg-white p-1" />
       <div className="min-w-0 flex-1">
-        <div className="prose-chat"><ReactMarkdown>{m.text}</ReactMarkdown></div>
+        <div className="prose-chat"><ReactMarkdown>{String(m.text || '').replace(/<br\s*\/?>/gi, '\n')}</ReactMarkdown></div>
         <div className="mt-2 flex items-center gap-1 text-xs">
           <button onClick={copy} className="rounded-md px-2 py-1 text-slate-500 hover:bg-slate-100">{copied ? 'Copied' : 'Copy'}</button>
           <button aria-label="Helpful" aria-pressed={m.feedback === 1} onClick={() => onFeedback(m, 1)} className={`rounded-md px-2 py-1 hover:bg-slate-100 ${m.feedback === 1 ? 'bg-green-100' : ''}`}>👍</button>

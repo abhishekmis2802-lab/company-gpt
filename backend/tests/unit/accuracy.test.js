@@ -8,7 +8,7 @@ Object.assign(process.env, {
   AI_MIN_INTERVAL_MS: '0',
   AI_RETRY_BASE_MS: '1',
 });
-const { findUnverified, answerWithContext } = await import('../../src/services/rag/generate.js');
+const { findUnverified, answerWithContext, cleanAnswer } = await import('../../src/services/rag/generate.js');
 
 const realFetch = globalThis.fetch;
 test.afterEach(() => { globalThis.fetch = realFetch; });
@@ -65,4 +65,14 @@ test('answerWithContext makes a single call when everything checks out', async (
   const out = await answerWithContext({ question: 'leave?', chunks, history: [] });
   assert.equal(seen.length, 1);
   assert.equal(out.text, 'You get 24 days.');
+});
+
+test('cleanAnswer turns a Markdown table with <br> into nested bullets and removes HTML', () => {
+  const md = '| Option | Steps |\n|---|---|\n| A - Exe | 1. Build it.<br>2. Copy\u2011it. |\nDone<br>now';
+  const out = cleanAnswer(md);
+  assert.ok(!/<br|\|/.test(out));
+  assert.match(out, /- \*\*A - Exe\*\*/);
+  assert.match(out, /\*\*Steps:\*\*/);
+  assert.match(out, /    - 2\. Copy-it\./);
+  assert.match(out, /Done\nnow/);
 });
