@@ -5,20 +5,6 @@ import { chatApi, errorMessage } from '../services/api.js';
 import { useAuth, isStaff } from '../context/AuthContext.jsx';
 import { Button, ErrorBox, Spinner } from '../components/ui.jsx';
 
-function Citations({ items }) {
-  if (!items?.length) return null;
-  return (
-    <div className="mt-3 border-t pt-2 text-xs text-slate-500">
-      <div className="mb-1 font-medium text-slate-600">Sources</div>
-      <ul className="space-y-0.5">
-        {items.map((c, i) => (
-          <li key={i}>📄 {c.title}{c.page ? ` · page ${c.page}` : ''}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 function AssistantMessage({ m, onFeedback }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -27,13 +13,14 @@ function AssistantMessage({ m, onFeedback }) {
     setTimeout(() => setCopied(false), 1500);
   };
   return (
-    <div className="flex justify-start">
-      <div className="max-w-[85%] rounded-2xl rounded-bl-sm border bg-white px-4 py-3 shadow-sm">
-        <div className="prose-chat text-sm leading-relaxed"><ReactMarkdown>{m.text}</ReactMarkdown></div>
+    <div className="flex items-start gap-3">
+      <img src="/favicon.png" alt="" className="mt-1 h-7 w-7 shrink-0 rounded-full border bg-white p-1" />
+      <div className="min-w-0 flex-1">
+        <div className="prose-chat"><ReactMarkdown>{m.text}</ReactMarkdown></div>
         <div className="mt-2 flex items-center gap-1 text-xs">
-          <button onClick={copy} className="rounded px-2 py-1 text-slate-500 hover:bg-slate-100">{copied ? 'Copied' : 'Copy'}</button>
-          <button aria-label="Helpful" aria-pressed={m.feedback === 1} onClick={() => onFeedback(m, 1)} className={`rounded px-2 py-1 hover:bg-slate-100 ${m.feedback === 1 ? 'bg-green-100' : ''}`}>👍</button>
-          <button aria-label="Not helpful" aria-pressed={m.feedback === -1} onClick={() => onFeedback(m, -1)} className={`rounded px-2 py-1 hover:bg-slate-100 ${m.feedback === -1 ? 'bg-red-100' : ''}`}>👎</button>
+          <button onClick={copy} className="rounded-md px-2 py-1 text-slate-500 hover:bg-slate-100">{copied ? 'Copied' : 'Copy'}</button>
+          <button aria-label="Helpful" aria-pressed={m.feedback === 1} onClick={() => onFeedback(m, 1)} className={`rounded-md px-2 py-1 hover:bg-slate-100 ${m.feedback === 1 ? 'bg-green-100' : ''}`}>👍</button>
+          <button aria-label="Not helpful" aria-pressed={m.feedback === -1} onClick={() => onFeedback(m, -1)} className={`rounded-md px-2 py-1 hover:bg-slate-100 ${m.feedback === -1 ? 'bg-red-100' : ''}`}>👎</button>
         </div>
       </div>
     </div>
@@ -132,7 +119,7 @@ export default function Chat() {
         <div className="flex items-center gap-2 border-b bg-white px-4 py-2 md:hidden">
           <button className="rounded border px-2 py-1 text-sm" onClick={() => setShowList(!showList)}>Conversations</button>
         </div>
-        <div className="flex-1 space-y-4 overflow-y-auto p-4 md:p-6">
+        <div className="flex-1 overflow-y-auto px-4 py-6 md:px-6"><div className="mx-auto max-w-3xl space-y-7">
           {loadingConv && <Spinner label="Loading conversation" />}
           {!loadingConv && messages.length === 0 && (
             <div className="mx-auto mt-16 max-w-md text-center">
@@ -142,30 +129,48 @@ export default function Chat() {
           )}
           {messages.map((m) =>
             m.sender === 'user' ? (
-              <div key={m.id} className="flex justify-end"><div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-brand-600 px-4 py-2 text-sm text-white">{m.text}</div></div>
+              <div key={m.id} className="flex justify-end"><div className="max-w-[85%] whitespace-pre-wrap rounded-3xl bg-slate-100 px-5 py-2.5 text-[0.95rem] leading-relaxed text-slate-900">{m.text}</div></div>
             ) : (
               <AssistantMessage key={m.id} m={m} onFeedback={feedback} />
             ),
           )}
-          {sending && <div className="flex justify-start"><div className="rounded-2xl border bg-white px-4 py-3"><Spinner label="Thinking" /></div></div>}
+          {sending && (
+            <div className="flex items-center gap-3" role="status" aria-label="Thinking">
+              <img src="/favicon.png" alt="" className="h-7 w-7 shrink-0 rounded-full border bg-white p-1" />
+              <span className="flex items-center gap-1"><span className="cg-dot" /><span className="cg-dot" /><span className="cg-dot" /></span>
+            </div>
+          )}
           <div ref={bottom} />
-        </div>
-        <div className="border-t bg-white p-3 md:p-4">
-          <ErrorBox message={error} />
-          <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); send(input); }}>
-            <label className="sr-only" htmlFor="msg">Message</label>
-            <textarea
-              id="msg"
-              rows={1}
-              maxLength={2000}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }}
-              placeholder="Type your question…"
-              className="max-h-40 min-h-[42px] flex-1 resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
-            />
-            <Button type="submit" disabled={sending || !input.trim()}>Send</Button>
-          </form>
+        </div></div>
+        <div className="bg-white px-3 pb-4 pt-2 md:px-6">
+          <div className="mx-auto max-w-3xl">
+            <ErrorBox message={error} />
+            <form
+              className="mt-2 flex items-end gap-2 rounded-3xl border border-slate-300 bg-white px-4 py-2 shadow-sm focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500"
+              onSubmit={(e) => { e.preventDefault(); send(input); }}
+            >
+              <label className="sr-only" htmlFor="msg">Message</label>
+              <textarea
+                id="msg"
+                rows={1}
+                maxLength={2000}
+                value={input}
+                onChange={(e) => { setInput(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`; }}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }}
+                placeholder="Ask anything about your company documents…"
+                className="max-h-40 min-h-[32px] flex-1 resize-none bg-transparent py-1 text-[0.95rem] focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Send"
+                disabled={sending || !input.trim()}
+                className="mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+              >
+                ↑
+              </button>
+            </form>
+            <p className="mt-2 text-center text-xs text-slate-400">Answers come only from approved company documents. Please double-check important values.</p>
+          </div>
         </div>
       </div>
     </div>
