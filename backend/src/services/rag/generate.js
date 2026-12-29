@@ -4,7 +4,7 @@ export const NO_INFO_MESSAGE =
   "I couldn't find verified information about that in the company knowledge you have access to. " +
   'Please rephrase your question, or contact the relevant team directly.';
 
-const SYSTEM_PROMPT = `You are the Linear-AmpTech assistant, a professional assistant that answers questions using ONLY the company context provided.
+const SYSTEM_PROMPT = `You are CompanyGPT, a professional assistant that answers questions using ONLY the company context provided.
 
 Rules:
 1. Answer strictly from the text inside <context>. Do not invent policies, numbers, dates or facts.
